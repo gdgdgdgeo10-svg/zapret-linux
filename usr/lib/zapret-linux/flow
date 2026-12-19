@@ -1,0 +1,296 @@
+#!/usr/bin/python3 -I
+import os, sys, re, shlex, subprocess as sp, threading, json
+from pathlib import Path
+base=Path(__file__).resolve().parent
+engine=base/'bin/nfqws2'
+unit='flowseal.service'
+cfg=Path('/etc/flowseal.json')
+profiles=sorted((p.name for p in base.glob('general*.bat')),key=lambda s:(s!='general.bat',re.sub(r'\d+',lambda m:m[0].zfill(3),s)))
+games=['Выкл','TCP','UDP','TCP + UDP']
+ips=['Минимальный','Полный']
+service=(base/'service.bat').read_text(encoding='utf8')
+ws=[shlex.split(l)[2:] for l in service.splitlines() if l.startswith('call :youtube_ws_mode ')]
+modes=[x[0] for x in ws]
+def current():
+    return json.loads(cfg.read_text()) if cfg.exists() else [profiles[0],0,0,0]
+def compile_profile(name,g,i,w):
+    if name not in profiles or g not in range(4) or i not in range(2) or w not in range(len(ws)):
+        raise ValueError('Некорректный профиль')
+    data=(base/name).read_text(encoding='utf8').split('winws2.exe"',1)[1]
+    opts=extra=''
+    if w:
+        opts='--ipcache-hostname=1 --lua-init=@../lua/wssize-compensate.lua --lua-init=@../lua/wssize-retry.lua '+' '.join(ws[w][2:])
+        extra=re.search(r'set "YoutubeWSProfile=(--name=.*)"',service)[1].replace('%YoutubeWSActions%',ws[w][1])
+    for key,value in dict(LISTS='../lists/',LUA='../lua/',BIN='./',YoutubeWSOptions=opts,YoutubeWSProfile=extra,
+        GameFilterTCP='1024-65535' if g&1 else '12',GameFilterUDP='1024-65535' if g&2 else '12').items():
+        data=data.replace('%'+key+'%',value)
+    args=[str(engine),'--qnum=20242','--fwmark=0x40000000']
+    rules=[]
+    for a in shlex.split(data.replace('^\n',' ')):
+        if a.startswith('--wf-'):
+            proto=a[5:8]
+            ports=a.split('=')[1].split(',')
+            if ports[-1]=='1024-65535':
+                ports=[p for p in ports if int(p.split('-')[0])<1024]+[ports[-1]]
+            if not all(re.fullmatch(r'\d+(-\d+)?',p) for p in ports): raise ValueError(ports)
+            rules.append(proto+' dport { '+', '.join(ports)+' } counter queue num 20242 bypass')
+        else:
+            if '%' in a or not a.startswith('--'): raise ValueError(a)
+            args.append(a+'.backup' if i and a=='--ipset=../lists/ipset-all.txt' else a)
+    nft="""table inet flowseal {
+ chain outgoing {
+ type filter hook output priority mangle; policy accept;
+ oifname "lo" return
+ meta mark & 0x40000000 != 0 return
+ """+'\n '.join(rules)+'\n }\n'
+    if w: nft+=' chain incoming {\n type filter hook input priority 10; policy accept;\n tcp sport 443 counter queue num 20242 bypass\n }\n'
+    return args,nft+'}\n'
+def check(c):
+    a,_=compile_profile(*c)
+    r=sp.run(a+['--dry-run'],cwd=base/'bin',capture_output=True,text=True,timeout=15)
+    if r.returncode: raise RuntimeError(c[0]+'\n'+(r.stdout+r.stderr)[-900:])
+def ctl(*a):
+    sp.run(['/usr/bin/systemctl',*a,unit],check=True)
+def save(c,path=cfg):
+    tmp=path.with_suffix('.json.new')
+    tmp.write_text(json.dumps(c))
+    tmp.chmod(0o644)
+    tmp.replace(path)
+import select, fcntl, statistics, tempfile
+from concurrent.futures import ThreadPoolExecutor
+trial=Path('/run/flowseal-trial.json')
+hosts=('www.youtube.com','youtu.be','i.ytimg.com','redirector.googlevideo.com',
+       'discord.com','gateway.discord.gg','cdn.discordapp.com','updates.discord.com')
+
+def restart_trial():
+    # An inactive unit can already have been unloaded by systemd.
+    # Restart loads it, while reset-failed requires a loaded unit.
+    if state('is-active') in ('active','failed'):
+        ctl('reset-failed')
+    ctl('restart')
+
+def trials(g,i,w):
+    active=state('is-active')
+    if active not in ('active','inactive','failed'):
+        raise RuntimeError('Служба занята или systemd недоступен')
+    try:
+        for index,name in enumerate(profiles):
+            c=[name,g,i,w]
+            compile_profile(*c)
+            save(c,trial)
+            ok=True
+            try: restart_trial()
+            except sp.CalledProcessError: ok=False
+            print('READY',index,int(ok),flush=True)
+            if not select.select([sys.stdin],[],[],25)[0] or os.read(0,10)!=b'next\n':
+                break
+            print('ACTIVE',int(ok and state('is-active')=='active'),flush=True)
+    finally:
+        trial.unlink(missing_ok=True)
+        if active=='active':
+            restart_trial()
+        else: ctl('stop')
+    print('RESTORED',flush=True)
+
+def probe(host):
+    try:
+        r=sp.run(['/usr/bin/curl','-q','--noproxy','*','-Is','--max-time','5',
+                  '--connect-timeout','3','-o','/dev/null','-w','%{http_code} %{time_starttransfer}',
+                  'https://'+host+'/'],capture_output=True,text=True,timeout=7)
+        code,delay=r.stdout.split()
+        # CDN and gateway roots may refuse HEAD even with a working TLS connection.
+        if not r.returncode and 200<=int(code)<500:
+            return float(delay)*1000
+    except (ValueError,sp.TimeoutExpired):
+        pass
+    return None
+
+def score(times):
+    y,d=[sum(t is not None for t in part) for part in (times[:4],times[4:])]
+    ms=statistics.median(t for t in times if t is not None) if y+d else float('inf')
+    return (y+d,min(y,d),-ms),f'YT {y}/4   DC {d}/4   '+(f'{ms:.0f} мс' if y+d else '—')
+
+def benchmark(settings,update,cancel):
+    rows=[]
+    def report(title):
+        return title+'\n\n'+'\n'.join(line for _,_,line in sorted(rows,key=lambda r:r[0],reverse=True))
+    cmd=['/usr/bin/pkexec','/usr/lib/zapret-linux/benchmark',*map(str,settings)]
+    with tempfile.TemporaryFile(mode='w+t',errors='replace') as errors, sp.Popen(
+            cmd,stdin=sp.PIPE,stdout=sp.PIPE,stderr=errors,text=True) as proc, ThreadPoolExecutor(8) as pool:
+        try:
+            for j,name in enumerate(profiles):
+                line=proc.stdout.readline().split()
+                if line[:2]!=['READY',str(j)]: break
+                if cancel.is_set(): break
+                update(report(f'{j+1}/{len(profiles)}  •  {name}'))
+                times=list(pool.map(probe,hosts)) if line[2]=='1' else []
+                proc.stdin.write('next\n')
+                proc.stdin.flush()
+                if proc.stdout.readline()=='ACTIVE 1\n' and times:
+                    key,desc=score(times)
+                else:
+                    key,desc=(-1,0,0),'Ошибка службы • см. журнал'
+                rows.append((key,j,name+'\n'+desc))
+        finally:
+            proc.stdin.close()
+        restored='RESTORED' in proc.stdout.read()
+        code=proc.wait()
+        errors.seek(0)
+        detail=errors.read().strip()[-800:]
+        if code or not restored:
+            return report(f'Проверка прервана (код {code}).\n'+detail),None
+        if rows and all(key[0]<0 for key,_,_ in rows):
+            return report('Служба не запустилась. Откройте журнал.\n'+detail),None
+    if cancel.is_set() or len(rows)!=len(profiles):
+        return report('Проверка отменена. Служба восстановлена.'),None
+    key,index,_=max(rows,key=lambda r:(r[0][1]>0,r[0]))
+    if not key[1]:
+        return report('Нет стратегии с ответами обоих сервисов.'),None
+    return report(f'Лучшая • {profiles[index]}   ({key[0]}/8)\nДля включения нажмите «Запустить / применить».'),index
+
+
+def admin(action,*values):
+    with open('/run/flowseal-admin.lock','a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if action=='test': return trials(*map(int,values))
+        change(action,*values)
+
+def change(action,*values):
+    if action=='apply':
+        c=[values[0],*map(int,values[1:])]
+        check(c)
+        old=current()
+        active=state('is-active')=='active'
+        save(c)
+        try: ctl('restart')
+        except Exception:
+            save(old)
+            if active: ctl('restart')
+            raise
+    elif action in ['stop','enable','disable']: ctl(action)
+    else: raise ValueError(action)
+def state(arg):
+    return sp.run(['/usr/bin/systemctl',arg,unit],capture_output=True,text=True).stdout.strip()
+def run():
+    c=json.loads(trial.read_text()) if trial.exists() else current()
+    check(c)
+    a,n=compile_profile(*c)
+    sp.run(['/usr/bin/nft','-f','-'],input=n,text=True,check=True)
+    os.chdir(base/'bin')
+    os.execv(engine,a)
+def gui():
+    import gi
+    gi.require_version('Gtk','4.0')
+    from gi.repository import Gtk,GLib
+    app=Gtk.Application(application_id='io.github.flowseal.Arch')
+    def start(app):
+        if app.get_active_window():
+            app.get_active_window().present()
+            return
+        win=Gtk.ApplicationWindow(application=app,title='zapret-linux • Arch Linux',default_width=560,default_height=540)
+        box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14)
+        for side in ('top','bottom','start','end'): getattr(box,'set_margin_'+side)(22)
+        win.set_child(box)
+        def label(t,style='body'):
+            l=Gtk.Label(label=t,xalign=0,wrap=True,selectable=True)
+            l.add_css_class(style)
+            box.append(l)
+            return l
+        status=label('zapret-linux','title-1')
+        info=label('','dim-label')
+        fields=[]
+        def row():
+            b=Gtk.Box(spacing=10)
+            box.append(b)
+            return b
+        c=current()
+        for title,items,idx in [('Стратегия',profiles,profiles.index(c[0])),('Игровой фильтр',games,c[1]),('Список IP',ips,c[2]),('YouTube WS',modes,c[3])]:
+            b=row()
+            b.append(Gtk.Label(label=title,xalign=0,hexpand=True))
+            d=Gtk.DropDown.new_from_strings(items)
+            d.set_selected(idx)
+            d.set_size_request(295,-1)
+            b.append(d)
+            fields.append(d)
+        buttons=row()
+        extra=row()
+        log=Gtk.TextView(editable=False,monospace=True,wrap_mode=Gtk.WrapMode.WORD_CHAR,top_margin=10,left_margin=10,right_margin=10)
+        panel=Gtk.ScrolledWindow(vexpand=True,min_content_height=120)
+        panel.set_child(log)
+        box.append(panel)
+        def show(t): log.get_buffer().set_text(t)
+        def refresh():
+            s=state('is-active')
+            status.set_text({'active':'●  Работает','inactive':'○  Остановлено','failed':'Ошибка службы','activating':'Запускается'}.get(s,s or 'systemd недоступен'))
+            auto.set_label('Выключить автозапуск' if state('is-enabled')=='enabled' else 'Включить автозапуск')
+            info.set_text('Сохранённый профиль   ·   '+current()[0])
+            return True
+        def finish(t,winner=None):
+            if winner is not None: fields[0].set_selected(winner)
+            for x in fields: x.set_sensitive(True)
+            abort.set_visible(False)
+            show(t)
+            buttons.set_sensitive(True)
+            extra.set_sensitive(True)
+            refresh()
+        cancel=threading.Event()
+        def execute(action):
+            cancel.clear()
+            for x in fields: x.set_sensitive(False)
+            abort.set_visible(action=='test')
+            p,g,i,w=[x.get_selected() for x in fields]
+            values=[profiles[p],g,i,w]
+            def worker():
+                try:
+                    if action=='test':
+                        result=benchmark([g,i,w],lambda t:GLib.idle_add(show,t),cancel)
+                        GLib.idle_add(finish,*result)
+                        return
+                    else:
+                        if action=='log': cmd=['journalctl','-u',unit,'-n','40','--no-pager','-o','cat']
+                        else:
+                            cmd=['pkexec',str(base/'flow'),'admin',action]
+                            if action=='apply': cmd+=list(map(str,values))
+                        r=sp.run(cmd,capture_output=True,text=True)
+                        msg=(r.stdout+r.stderr).strip() or ('Готово' if not r.returncode else 'Действие отменено')
+                        if r.returncode: msg='Ошибка '+str(r.returncode)+'\n'+msg
+                except Exception as e: msg=str(e)
+                GLib.idle_add(finish,msg)
+            buttons.set_sensitive(False)
+            extra.set_sensitive(False)
+            show('Выполняется…')
+            threading.Thread(target=worker,daemon=True).start()
+        def button(b,t,a):
+            x=Gtk.Button(label=t,hexpand=True)
+            x.connect('clicked',lambda x:execute(('disable' if state('is-enabled')=='enabled' else 'enable') if a=='auto' else a))
+            b.append(x)
+            return x
+        button(buttons,'Запустить / применить','apply').add_css_class('suggested-action')
+        button(buttons,'Остановить','stop')
+        auto=button(extra,'Автозапуск','auto')
+        button(extra,'Проверить все','test')
+        button(extra,'Журнал','log')
+        abort=Gtk.Button(label='Отменить проверку',visible=False)
+        abort.connect('clicked',lambda x:cancel.set())
+        box.append(abort)
+        def closing(*args):
+            if abort.get_visible():
+                cancel.set()
+                show('Возвращаем прежнее состояние службы…')
+                return True
+            return False
+        win.connect('close-request',closing)
+        show('«Проверить все» временно переключает службу для всего компьютера. Возможны перебои связи. После теста прежний режим восстановится.\nYT — YouTube, DC — Discord. Время — медиана до первого байта.')
+        refresh()
+        GLib.timeout_add_seconds(5,refresh)
+        win.present()
+    app.connect('activate',start)
+    app.run([])
+if __name__=='__main__':
+    if len(sys.argv)==1: gui()
+    elif sys.argv[1]=='admin': admin(*sys.argv[2:])
+    elif sys.argv[1]=='run': run()
+    elif sys.argv[1]=='check':
+        for p in profiles: check([p,0,0,0])
+        print(len(profiles),'OK')
+    else: sys.exit(2)

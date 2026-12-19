@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=zapret-linux
+Comment=Управление стратегиями zapret2
+Exec=/usr/bin/zapret-linux
+Icon=network-transmit-receive
+Categories=Network;Utility;
+Terminal=false

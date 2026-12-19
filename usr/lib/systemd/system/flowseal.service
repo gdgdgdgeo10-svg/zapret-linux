@@ -1,0 +1,16 @@
+[Unit]
+Description=zapret-linux for Arch Linux
+After=nftables.service network.target
+
+[Service]
+Type=notify
+ExecStart=/usr/lib/zapret-linux/flow run
+ExecStopPost=-/usr/bin/nft delete table inet flowseal
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

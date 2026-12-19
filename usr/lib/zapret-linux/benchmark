@@ -1,0 +1,21 @@
+#!/usr/bin/python3 -IS
+"""Fixed entry point for the zapret-linux test action."""
+import os
+import runpy
+import sys
+
+def main(args):
+    if len(args)!=3 or any(len(v)!=1 or v not in allowed
+                           for v,allowed in zip(args,('0123','01','0123'))):
+        return 2
+    if os.geteuid()!=0:
+        return 1
+    os.chdir('/')
+    os.environ.clear()
+    os.environ.update(PATH='/usr/bin',LANG='C.UTF-8',HOME='/root')
+    flow=runpy.run_path('/usr/lib/zapret-linux/flow')
+    flow['admin']('test',*args)
+    return 0
+
+if __name__=='__main__':
+    sys.exit(main(sys.argv[1:]))

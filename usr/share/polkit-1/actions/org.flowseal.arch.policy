@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <vendor>zapret-linux Arch</vendor>
+  <action id="org.flowseal.arch.benchmark">
+    <description>Compare installed zapret-linux profiles</description>
+    <message>Authentication is required to temporarily switch zapret-linux profiles</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/zapret-linux/benchmark</annotate>
+  </action>
+</policyconfig>
