@@ -8,7 +8,7 @@
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
 ![Версия](https://img.shields.io/badge/версия-1.2.1--3-7957d5)
 
-[**Скачать пакет**](../../releases/latest/download/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать пакет**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
