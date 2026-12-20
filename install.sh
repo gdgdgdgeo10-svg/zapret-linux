@@ -10,6 +10,15 @@ fetch() {
     printf '%s  %s\n' "$3" "$1" | sha256sum -c -
 }
 case "$ID" in
+    fedora)
+        if [[ -e /run/ostree-booted ]]; then
+            echo 'Для Fedora Atomic этот установщик не подходит.' >&2
+            exit 1
+        fi
+        pkg=zapret-linux-1.2.1-3.x86_64.rpm
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 2e0748f8c0f6e951fc0f49164a70e64ea38a39e414616b45062578fe892f0c13
+        sudo dnf install "./$pkg"
+        ;;
     arch)
         pkg=zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
         fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 24c7c61c8fdba47cbba45ec8c6fb6e322a9fd601931df3abe2218ff7acc84756
@@ -24,6 +33,6 @@ case "$ID" in
         fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 3bb2b086a08336554fbf43cd642f156b8c53bf4108828429af8d35a2ab8a1631
         sudo apt install "./$pkg"
         ;;
-    *) echo 'Поддерживаются Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
+    *) echo 'Поддерживаются Fedora, Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
 esac
 echo 'Для запуска введите zapret-linux'
