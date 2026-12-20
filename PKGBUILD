@@ -1,6 +1,6 @@
 pkgname=zapret-linux
-pkgver=1.2.1
-pkgrel=3
+pkgver=1.3.0
+pkgrel=1
 arch=(x86_64)
 pkgdesc='zapret-linux GTK controller for nfqws2'
 license=(MIT)

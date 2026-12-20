@@ -203,6 +203,50 @@ def gui():
             b=Gtk.Box(spacing=10)
             box.append(b)
             return b
+        banner=row()
+        banner.set_visible(False)
+        notice=Gtk.Label(xalign=0,hexpand=True,wrap=True)
+        upgrade=Gtk.Button(label='Обновить')
+        upgrade.add_css_class('suggested-action')
+        later=Gtk.Button(label='Позже')
+        later.connect('clicked',lambda *_:banner.set_visible(False))
+        for widget in (notice,upgrade,later): banner.append(widget)
+        installing=False
+        updater=str(base/'update')
+        def completed(ok,detail):
+            nonlocal installing
+            installing=False
+            box.set_sensitive(True)
+            if ok:
+                notice.set_text('Обновлено. Откройте приложение заново.')
+                upgrade.set_visible(False)
+                later.set_label('Закрыть')
+                later.connect('clicked',lambda *_:win.close())
+            else:
+                notice.set_text('Обновление не установлено')
+                show(detail)
+        def upgrade_now(_,version):
+            nonlocal installing
+            installing=True
+            box.set_sensitive(False)
+            notice.set_text('Установка '+version+'…')
+            def worker():
+                try:
+                    r=sp.run(['/usr/bin/pkexec',updater,'install',version],capture_output=True,
+                             text=True,errors='replace')
+                    GLib.idle_add(completed,r.returncode==0,
+                                  (r.stderr or r.stdout or 'Действие отменено')[-1500:])
+                except OSError as e: GLib.idle_add(completed,False,str(e))
+            threading.Thread(target=worker,daemon=True).start()
+        def offer(version):
+            notice.set_text('Доступна версия '+version)
+            upgrade.connect('clicked',upgrade_now,version)
+            banner.set_visible(True)
+        def check_updates():
+            try:
+                version=sp.check_output([updater,'check'],text=True,stderr=sp.DEVNULL,timeout=16).strip()
+                if version: GLib.idle_add(offer,version)
+            except (OSError,sp.SubprocessError): pass
         c=current()
         for title,items,idx in [('Стратегия',profiles,profiles.index(c[0])),('Игровой фильтр',games,c[1]),('Список IP',ips,c[2]),('YouTube WS',modes,c[3])]:
             b=row()
@@ -230,6 +274,7 @@ def gui():
             for x in fields: x.set_sensitive(True)
             abort.set_visible(False)
             show(t)
+            banner.set_sensitive(True)
             buttons.set_sensitive(True)
             extra.set_sensitive(True)
             refresh()
@@ -256,6 +301,7 @@ def gui():
                         if r.returncode: msg='Ошибка '+str(r.returncode)+'\n'+msg
                 except Exception as e: msg=str(e)
                 GLib.idle_add(finish,msg)
+            banner.set_sensitive(False)
             buttons.set_sensitive(False)
             extra.set_sensitive(False)
             show('Выполняется…')
@@ -274,6 +320,7 @@ def gui():
         abort.connect('clicked',lambda x:cancel.set())
         box.append(abort)
         def closing(*args):
+            if installing: return True
             if abort.get_visible():
                 cancel.set()
                 show('Возвращаем прежнее состояние службы…')
@@ -284,6 +331,7 @@ def gui():
         refresh()
         GLib.timeout_add_seconds(5,refresh)
         win.present()
+        threading.Thread(target=check_updates,daemon=True).start()
     app.connect('activate',start)
     app.run([])
 if __name__=='__main__':

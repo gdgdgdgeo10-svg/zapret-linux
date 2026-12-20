@@ -10,7 +10,7 @@ cat "$d"/usr/share/licenses/zapret-linux/* > "$d/usr/share/doc/zapret-linux/copy
 sed -i 's|/usr/bin/nft|/usr/sbin/nft|g;s/Arch Linux/Debian/g' "$d/usr/lib/zapret-linux/flow" "$d/usr/lib/systemd/system/flowseal.service"
 cat > "$d/DEBIAN/control" <<'CONTROL'
 Package: zapret-linux
-Version: 1.2.1-3
+Version: 1.3.0-1
 Architecture: amd64
 Section: net
 Priority: optional
@@ -33,4 +33,4 @@ if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
 fi
 PRE
 chmod 755 "$d"/DEBIAN/{postinst,postrm,prerm}
-dpkg-deb --root-owner-group -Zxz --build "$d" zapret-linux_1.2.1-3_amd64.deb
+dpkg-deb --root-owner-group -Zxz --build "$d" zapret-linux_1.3.0-1_amd64.deb

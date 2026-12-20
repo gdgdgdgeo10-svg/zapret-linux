@@ -1,0 +1,90 @@
+#!/usr/bin/python3 -IS
+"""Check stable GitHub releases. Never accept a download URL or path from the GUI."""
+import hashlib
+import json
+import os
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+VERSION = '1.3.0-1'
+REPO = 'gdgdgdgeo10-svg/zapret-linux'
+API = 'https://api.github.com/repos/' + REPO + '/releases/latest'
+
+
+def key(version):
+    if not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}-[0-9]{1,6}', version):
+        raise ValueError('Неизвестный формат версии')
+    return tuple(map(int, re.split('[.-]', version)))
+
+
+def package(version, distro):
+    if distro == 'arch':
+        return f'zapret-linux-{version}-x86_64.pkg.tar.zst', ['/usr/bin/pacman', '-U', '--noconfirm']
+    if distro == 'fedora' and not Path('/run/ostree-booted').exists():
+        return f'zapret-linux-{version}.x86_64.rpm', ['/usr/bin/dnf', '-y', 'install']
+    if distro in ('debian', 'ubuntu', 'linuxmint'):
+        return f'zapret-linux_{version}_amd64.deb', ['/usr/bin/apt-get', '-y', '--no-remove', 'install']
+    raise ValueError('Система не поддерживается')
+
+
+def fetch(url, limit, timeout):
+    return subprocess.check_output(['/usr/bin/curl', '-q', '-fsSL', '--proto', '=https',
+                                    '--max-filesize', str(limit), '--max-time', str(timeout), url],
+                                   stderr=subprocess.DEVNULL, timeout=timeout+3)
+
+
+def latest():
+    release = json.loads(fetch(API, 2000000, 10))
+    tag = release['tag_name']
+    if release['draft'] or release['prerelease'] or not tag.startswith('v'):
+        return
+    version = tag[1:]
+    if key(version) <= key(VERSION):
+        return
+    name, command = package(version, platform.freedesktop_os_release()['ID'])
+    url = f'https://github.com/{REPO}/releases/download/{tag}/{name}'
+    for asset in release['assets']:
+        digest = asset.get('digest') or ''
+        if (asset['name'] == name and asset['browser_download_url'] == url
+                and re.fullmatch('sha256:[0-9a-f]{64}', digest)):
+            return version, name, command, url, digest[7:]
+
+
+def install(expected):
+    if os.geteuid() != 0:
+        raise PermissionError('Нужны права администратора')
+    os.chdir('/')
+    os.environ.clear()
+    os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', HOME='/root', LANG='C.UTF-8',
+                      DEBIAN_FRONTEND='noninteractive')
+    item = latest()
+    if not item or item[0] != expected:
+        raise ValueError('Релиз изменился. Откройте приложение заново.')
+    _, name, command, url, digest = item
+    data = fetch(url, 67108864, 120)
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Ошибка проверки SHA-256. Установка отменена.')
+    with tempfile.TemporaryDirectory(dir='/var/tmp') as folder:
+        path = Path(folder) / name
+        path.write_bytes(data)
+        path.chmod(0o644)
+        os.chmod(folder, 0o755)
+        subprocess.run(command + [str(path)], check=True, stdin=subprocess.DEVNULL)
+
+
+if __name__ == '__main__':
+    try:
+        if sys.argv[1:] == ['check']:
+            item = latest()
+            if item:
+                print(item[0])
+        elif len(sys.argv) == 3 and sys.argv[1] == 'install':
+            install(sys.argv[2])
+        else:
+            sys.exit(2)
+    except Exception as error:
+        sys.exit(str(error))

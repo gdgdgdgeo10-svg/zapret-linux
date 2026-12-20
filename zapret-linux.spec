@@ -1,6 +1,6 @@
 Name: zapret-linux
-Version: 1.2.1
-Release: 3
+Version: 1.3.0
+Release: 1
 Summary: GTK 4 controller for zapret2 profiles
 License: MIT
 URL: https://github.com/gdgdgdgeo10-svg/zapret-linux
