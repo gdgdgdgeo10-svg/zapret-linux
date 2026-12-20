@@ -15,12 +15,15 @@ case "$ID" in
         fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 24c7c61c8fdba47cbba45ec8c6fb6e322a9fd601931df3abe2218ff7acc84756
         sudo pacman -U "./$pkg"
         ;;
-    debian)
-        if [[ ${VERSION_ID:-} != 13 ]]; then echo 'Требуется Debian 13' >&2; exit 1; fi
+    debian|ubuntu)
+        case "$ID:${VERSION_ID:-}" in
+            debian:13|ubuntu:24.04|ubuntu:26.04) ;;
+            *) echo 'Требуется Debian 13 или Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
+        esac
         pkg=zapret-linux_1.2.1-3_amd64.deb
         fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 3bb2b086a08336554fbf43cd642f156b8c53bf4108828429af8d35a2ab8a1631
-        sudo apt install ./zapret-linux_1.2.1-3_amd64.deb
+        sudo apt install "./$pkg"
         ;;
-    *) echo 'Поддерживаются Arch Linux и Debian 13' >&2; exit 1 ;;
+    *) echo 'Поддерживаются Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
 esac
 echo 'Для запуска введите zapret-linux'
