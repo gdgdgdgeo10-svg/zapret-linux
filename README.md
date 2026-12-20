@@ -6,7 +6,7 @@
 
 ![Fedora](https://img.shields.io/badge/Fedora-x86__64-294172?logo=fedora&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch_Linux-x86__64-1793D1?logo=archlinux&logoColor=white)
-![Linux Mint](https://img.shields.io/badge/Linux_Mint-22.x_·_23.x_·_LMDE_7-487E32?logo=linuxmint&logoColor=white)
+![Linux Mint](https://img.shields.io/badge/Linux_Mint-22.x_·_27.x_·_LMDE_7-487E32?logo=linuxmint&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04_·_26.04_LTS-E95420?logo=ubuntu&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian_13-amd64-A81D33?logo=debian)
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
@@ -20,7 +20,7 @@
 
 ## Установка
 
-**Одна команда для Linux Mint 22.x / 23.x, LMDE 7, Fedora с DNF, Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
+**Одна команда для Linux Mint 22.x / 27.x, LMDE 7, Fedora с DNF, Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-linux/main/install.sh)"
@@ -41,7 +41,7 @@ sudo dnf install ./zapret-linux-1.3.0-1.x86_64.rpm
 
 Требуется glibc 2.38 или новее. Fedora Atomic не поддерживается.
 
-**Linux Mint 22.x / 23.x, LMDE 7, Ubuntu 24.04 / 26.04 LTS и Debian 13**
+**Linux Mint 22.x / 27.x, LMDE 7, Ubuntu 24.04 / 26.04 LTS и Debian 13**
 
 ```bash
 sudo apt install ./zapret-linux_1.3.0-1_amd64.deb

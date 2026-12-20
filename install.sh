@@ -27,20 +27,20 @@ case "$ID" in
     debian|ubuntu|linuxmint)
         case "$ID:${VERSION_ID:-}" in
             debian:13|ubuntu:24.04|ubuntu:26.04) ;;
-            linuxmint:22|linuxmint:22.*|linuxmint:23|linuxmint:23.*|linuxmint:7)
+            linuxmint:22|linuxmint:22.*|linuxmint:27|linuxmint:27.*|linuxmint:7)
                 libc=$(getconf GNU_LIBC_VERSION)
                 if [[ $(printf "%s\n" 2.38 "${libc##* }" | sort -V | head -n1) != 2.38 ]]; then
                     echo 'Для nfqws2 нужна glibc 2.38 или новее.' >&2
                     exit 1
                 fi
                 ;;
-            linuxmint:*) echo 'Требуется Linux Mint 22.x, 23.x или LMDE 7.' >&2; exit 1 ;;
+            linuxmint:*) echo 'Требуется Linux Mint 22.x, 27.x или LMDE 7.' >&2; exit 1 ;;
             *) echo 'Требуется Debian 13 или Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
         esac
         pkg=zapret-linux_1.3.0-1_amd64.deb
         fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/$pkg" bec0a50744c53fd6fe876b1d2856152e41887ada40276734795975b463617e4c
         sudo apt install "./$pkg"
         ;;
-    *) echo 'Поддерживаются Linux Mint 22.x / 23.x, LMDE 7, Fedora, Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
+    *) echo 'Поддерживаются Linux Mint 22.x / 27.x, LMDE 7, Fedora, Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
 esac
 echo 'Для запуска введите zapret-linux'
