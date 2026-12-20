@@ -2,6 +2,8 @@
 
 # zapret-linux
 
+**Неофициальный Linux-форк [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube)**
+
 **Управление 24 профилями zapret2 в одном окне**
 
 ![Fedora](https://img.shields.io/badge/Fedora-x86__64-294172?logo=fedora&logoColor=white)
