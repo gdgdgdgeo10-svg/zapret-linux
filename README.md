@@ -5,11 +5,12 @@
 **Управление 24 профилями zapret2 в одном окне**
 
 ![Arch Linux](https://img.shields.io/badge/Arch_Linux-x86__64-1793D1?logo=archlinux&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04_·_26.04_LTS-E95420?logo=ubuntu&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian_13-amd64-A81D33?logo=debian)
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
 ![Версия](https://img.shields.io/badge/версия-1.2.1--3-7957d5)
 
-[**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
@@ -17,7 +18,7 @@
 
 ## Установка
 
-**Одна команда для Debian 13 amd64 и Arch Linux x86_64.** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
+**Одна команда для Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-linux/main/install.sh)"
@@ -30,13 +31,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-l
 
 Скачайте пакет по ссылке вверху и откройте терминал в папке с файлом.
 
-**Debian 13**
+**Ubuntu 24.04 / 26.04 LTS и Debian 13**
 
 ```bash
 sudo apt install ./zapret-linux_1.2.1-3_amd64.deb
 ```
 
-Для Debian 12 встроенному nfqws2 нужна более новая glibc (≥ 2.38).
+Ubuntu и Debian используют один пакет. В заголовке окна версии 1.2.1-3 указан Debian. Если APT не находит LuaJIT на Ubuntu, проверьте, включён ли репозиторий Universe, и выполните `sudo apt update`.
+
+Для Ubuntu 22.04 и Debian 12 встроенному nfqws2 нужна более новая glibc (≥ 2.38).
 
 **Arch Linux**
 
@@ -69,7 +72,7 @@ sudo pacman -U ./zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
 <details>
 <summary>Сборка пакета из репозитория</summary>
 
-На Debian 13 выполните `bash build-deb.sh` из корня репозитория. Для Arch Linux выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
+На Ubuntu и Debian 13 выполните `bash build-deb.sh` из корня репозитория. Для Arch Linux выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
 
 </details>
 
@@ -79,7 +82,7 @@ sudo pacman -U ./zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
 ```bash
 sudo systemctl disable --now flowseal.service
 # Выберите одну команду для своей системы
-# Debian 13
+# Ubuntu и Debian 13
 sudo apt remove zapret-linux
 # Arch Linux
 sudo pacman -R zapret-linux
