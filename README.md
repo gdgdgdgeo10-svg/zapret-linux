@@ -5,10 +5,11 @@
 **Управление 24 профилями zapret2 в одном окне**
 
 ![Arch Linux](https://img.shields.io/badge/Arch_Linux-x86__64-1793D1?logo=archlinux&logoColor=white)
+![Debian](https://img.shields.io/badge/Debian_13-amd64-A81D33?logo=debian)
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
 ![Версия](https://img.shields.io/badge/версия-1.2.1--3-7957d5)
 
-[**Скачать пакет**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
@@ -16,12 +17,34 @@
 
 ## Установка
 
-Для Arch Linux x86_64 с systemd. Скачайте пакет по ссылке выше и откройте терминал **в папке с загруженным файлом**. Распаковывать его не нужно.
+**Одна команда для Debian 13 amd64 и Arch Linux x86_64.** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-linux/main/install.sh)"
+```
+
+[Установщик](install.sh) определит систему, скачает пакет и проверит SHA-256. Введите пароль sudo и подтвердите установку зависимостей. Затем откройте **zapret-linux** в меню приложений или введите `zapret-linux` в терминале.
+
+<details>
+<summary>Установка вручную</summary>
+
+Скачайте пакет по ссылке вверху и откройте терминал в папке с файлом.
+
+**Debian 13**
+
+```bash
+sudo apt install ./zapret-linux_1.2.1-3_amd64.deb
+```
+
+Для Debian 12 встроенному nfqws2 нужна более новая glibc (≥ 2.38).
+
+**Arch Linux**
 
 ```bash
 sudo pacman -U ./zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
-zapret-linux
 ```
+
+</details>
 
 При переходе с `flowseal-arch` подтвердите замену пакета. Приложение использует прежние настройки `/etc/flowseal.json` и службу `flowseal.service`.
 
@@ -38,7 +61,7 @@ zapret-linux
 
 | Что проверить | Команда |
 | --- | --- |
-| Есть ли пакет в текущей папке | `ls -lh *.pkg.tar.zst` |
+| Есть ли пакет в текущей папке | `ls -lh *.deb *.pkg.tar.zst 2>/dev/null` |
 | Состояние службы | `systemctl status flowseal.service` |
 | Последние события | `journalctl -u flowseal.service -n 40 --no-pager` |
 | Корректность профилей без запуска службы | `zapret-linux check` |
@@ -46,7 +69,7 @@ zapret-linux
 <details>
 <summary>Сборка пакета из репозитория</summary>
 
-Из корня репозитория выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
+На Debian 13 выполните `bash build-deb.sh` из корня репозитория. Для Arch Linux выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
 
 </details>
 
@@ -55,6 +78,10 @@ zapret-linux
 
 ```bash
 sudo systemctl disable --now flowseal.service
+# Выберите одну команду для своей системы
+# Debian 13
+sudo apt remove zapret-linux
+# Arch Linux
 sudo pacman -R zapret-linux
 ```
 

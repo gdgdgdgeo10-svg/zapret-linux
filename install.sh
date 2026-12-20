@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+. /etc/os-release
+if [[ $(uname -m) != x86_64 ]]; then echo 'Требуется x86_64' >&2; exit 1; fi
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+fetch() {
+    curl -fsSL --retry 2 --proto '=https' -o "$1" "$2"
+    printf '%s  %s\n' "$3" "$1" | sha256sum -c -
+}
+case "$ID" in
+    arch)
+        pkg=zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 24c7c61c8fdba47cbba45ec8c6fb6e322a9fd601931df3abe2218ff7acc84756
+        sudo pacman -U "./$pkg"
+        ;;
+    debian)
+        if [[ ${VERSION_ID:-} != 13 ]]; then echo 'Требуется Debian 13' >&2; exit 1; fi
+        pkg=zapret-linux_1.2.1-3_amd64.deb
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/$pkg" 3bb2b086a08336554fbf43cd642f156b8c53bf4108828429af8d35a2ab8a1631
+        sudo apt install ./zapret-linux_1.2.1-3_amd64.deb
+        ;;
+    *) echo 'Поддерживаются Arch Linux и Debian 13' >&2; exit 1 ;;
+esac
+echo 'Для запуска введите zapret-linux'
