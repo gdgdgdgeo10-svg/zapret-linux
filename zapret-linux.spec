@@ -5,7 +5,7 @@ Summary: GTK 4 controller for zapret2 profiles
 License: MIT
 URL: https://github.com/gdgdgdgeo10-svg/zapret-linux
 ExclusiveArch: x86_64
-Requires: python3, python3-gobject, gtk4, polkit, nftables, systemd, /usr/bin/curl
+Requires: python3, python3-gobject, gobject-introspection, gtk4, polkit, nftables, systemd, /usr/bin/curl
 Requires: libluajit-5.1.so.2()(64bit), libnetfilter_queue.so.1()(64bit)
 Requires: libnfnetlink.so.0()(64bit), libmnl.so.0()(64bit), libz.so.1()(64bit)
 Requires: libsystemd.so.0()(64bit), glibc >= 2.38

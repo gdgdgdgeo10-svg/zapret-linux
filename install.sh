@@ -16,7 +16,7 @@ case "$ID" in
             exit 1
         fi
         pkg=zapret-linux-1.3.0-1.x86_64.rpm
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/$pkg" fe63ff279fb9498bdde149fc446636f35d62b543e0ef5c4fd6948099e331eb9f
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/$pkg" 5322ccf1ddfc63d006f5a92bc389faa4974795b6bedee656483a4e410bc3e022
         sudo dnf install "./$pkg"
         ;;
     arch)
