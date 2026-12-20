@@ -6,12 +6,13 @@
 
 ![Fedora](https://img.shields.io/badge/Fedora-x86__64-294172?logo=fedora&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch_Linux-x86__64-1793D1?logo=archlinux&logoColor=white)
+![Linux Mint](https://img.shields.io/badge/Linux_Mint-22.x_·_23.x_·_LMDE_7-487E32?logo=linuxmint&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04_·_26.04_LTS-E95420?logo=ubuntu&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian_13-amd64-A81D33?logo=debian)
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
 ![Версия](https://img.shields.io/badge/версия-1.2.1--3-7957d5)
 
-[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Mint, Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
@@ -19,7 +20,7 @@
 
 ## Установка
 
-**Одна команда для Fedora с DNF, Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
+**Одна команда для Linux Mint 22.x / 23.x, LMDE 7, Fedora с DNF, Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-linux/main/install.sh)"
@@ -40,15 +41,15 @@ sudo dnf install ./zapret-linux-1.2.1-3.x86_64.rpm
 
 Требуется glibc 2.38 или новее. Fedora Atomic не поддерживается.
 
-**Ubuntu 24.04 / 26.04 LTS и Debian 13**
+**Linux Mint 22.x / 23.x, LMDE 7, Ubuntu 24.04 / 26.04 LTS и Debian 13**
 
 ```bash
 sudo apt install ./zapret-linux_1.2.1-3_amd64.deb
 ```
 
-Ubuntu и Debian используют один пакет. В заголовке окна версии 1.2.1-3 указан Debian. Если APT не находит LuaJIT на Ubuntu, проверьте, включён ли репозиторий Universe, и выполните `sudo apt update`.
+Linux Mint, LMDE, Ubuntu и Debian используют один пакет. В заголовке окна версии 1.2.1-3 указан Debian. Если APT не находит LuaJIT на Ubuntu, проверьте, включён ли репозиторий Universe, и выполните `sudo apt update`.
 
-Для Ubuntu 22.04 и Debian 12 встроенному nfqws2 нужна более новая glibc (≥ 2.38).
+Для Linux Mint 21.x, LMDE 6, Ubuntu 22.04 и Debian 12 встроенному nfqws2 нужна более новая glibc (≥ 2.38).
 
 **Arch Linux**
 
@@ -87,7 +88,7 @@ sudo pacman -U ./zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
 rpmbuild -bb --define "_sourcedir $PWD" zapret-linux.spec
 ```
 
-На Ubuntu и Debian 13 выполните `bash build-deb.sh` из корня репозитория. Для Arch Linux выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
+На Linux Mint, LMDE, Ubuntu и Debian 13 выполните `bash build-deb.sh` из корня репозитория. Для Arch Linux выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
 
 </details>
 
@@ -99,7 +100,7 @@ sudo systemctl disable --now flowseal.service
 # Выберите одну команду для своей системы
 # Fedora
 sudo dnf remove zapret-linux
-# Ubuntu и Debian 13
+# Linux Mint, LMDE, Ubuntu и Debian 13
 sudo apt remove zapret-linux
 # Arch Linux
 sudo pacman -R zapret-linux
