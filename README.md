@@ -4,13 +4,14 @@
 
 **Управление 24 профилями zapret2 в одном окне**
 
+![Fedora](https://img.shields.io/badge/Fedora-x86__64-294172?logo=fedora&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch_Linux-x86__64-1793D1?logo=archlinux&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04_·_26.04_LTS-E95420?logo=ubuntu&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian_13-amd64-A81D33?logo=debian)
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
 ![Версия](https://img.shields.io/badge/версия-1.2.1--3-7957d5)
 
-[**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux-1.2.1-3-x86_64.pkg.tar.zst) · [**Скачать для Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.2.1-3/zapret-linux_1.2.1-3_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
@@ -18,7 +19,7 @@
 
 ## Установка
 
-**Одна команда для Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
+**Одна команда для Fedora с DNF, Ubuntu 24.04 / 26.04 LTS, Debian 13 и Arch Linux (x86_64).** Откройте терминал в любой папке. Понадобятся Bash, curl, sudo и systemd.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-linux/main/install.sh)"
@@ -30,6 +31,14 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-l
 <summary>Установка вручную</summary>
 
 Скачайте пакет по ссылке вверху и откройте терминал в папке с файлом.
+
+**Fedora с DNF**
+
+```bash
+sudo dnf install ./zapret-linux-1.2.1-3.x86_64.rpm
+```
+
+Требуется glibc 2.38 или новее. Fedora Atomic не поддерживается.
 
 **Ubuntu 24.04 / 26.04 LTS и Debian 13**
 
@@ -64,13 +73,19 @@ sudo pacman -U ./zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
 
 | Что проверить | Команда |
 | --- | --- |
-| Есть ли пакет в текущей папке | `ls -lh *.deb *.pkg.tar.zst 2>/dev/null` |
+| Есть ли пакет в текущей папке | `ls -lh *.rpm *.deb *.pkg.tar.zst 2>/dev/null` |
 | Состояние службы | `systemctl status flowseal.service` |
 | Последние события | `journalctl -u flowseal.service -n 40 --no-pager` |
 | Корректность профилей без запуска службы | `zapret-linux check` |
 
 <details>
 <summary>Сборка пакета из репозитория</summary>
+
+На Fedora установите `rpm-build` и выполните из корня репозитория
+
+```bash
+rpmbuild -bb --define "_sourcedir $PWD" zapret-linux.spec
+```
 
 На Ubuntu и Debian 13 выполните `bash build-deb.sh` из корня репозитория. Для Arch Linux выполните `makepkg -si` от обычного пользователя с установленным `base-devel`. PKGBUILD упаковывает дерево `usr/`. В него входят [интерфейс на Python](usr/lib/zapret-linux/flow), профили и готовый исполняемый файл nfqws2 для x86_64.
 
@@ -82,6 +97,8 @@ sudo pacman -U ./zapret-linux-1.2.1-3-x86_64.pkg.tar.zst
 ```bash
 sudo systemctl disable --now flowseal.service
 # Выберите одну команду для своей системы
+# Fedora
+sudo dnf remove zapret-linux
 # Ubuntu и Debian 13
 sudo apt remove zapret-linux
 # Arch Linux
