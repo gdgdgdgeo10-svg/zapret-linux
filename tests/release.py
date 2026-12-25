@@ -9,3 +9,10 @@ for sums in (line,line+b'\n'+line,b'bad'):
         try: item=u['latest']()
         except ValueError: assert sums!=line
         else: assert sums==line and item[-1]=='a'*64
+
+for distro,manager in [('arch','pacman -U'),('fedora','dnf install'),('debian','apt install'),('ubuntu','apt install'),('linuxmint','apt install')]:
+    name,cmd=u['package']('1.5.0-1',distro)
+    link=url.replace('/tag/','/download/')+'/'+name
+    line=u['terminal_command'](('1.5.0-1',name,cmd,link,'a'*64))
+    assert link in line and 'a'*64 in line and 'sha256sum -c - && sudo '+manager+' ./'+name in line
+    subprocess.run(['bash','-n','-c',line],check=True)

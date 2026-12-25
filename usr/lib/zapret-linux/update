@@ -73,6 +73,16 @@ def latest():
         if (asset['name'] == name and asset['browser_download_url'] == url
                 and re.fullmatch('sha256:[0-9a-f]{64}', digest)):
             return version, name, command, url, digest[7:]
+    raise ValueError('Не найден проверенный пакет для этой системы')
+
+
+def terminal_command(item):
+    _, name, command, url, digest = item
+    manager = {'pacman':'pacman -U', 'dnf':'dnf install', 'apt-get':'apt install'}[Path(command[0]).name]
+    return ('(dir=$(mktemp -d) && cd "$dir" && '
+            f"trap 'rm -f -- {name}; rmdir -- \"$dir\"' EXIT && "
+            f'curl -q -fsSL --proto =https -o {name} {url} && '
+            f'echo "{digest}  {name}" | sha256sum -c - && sudo {manager} ./{name})')
 
 
 def install(expected):
@@ -99,10 +109,12 @@ def install(expected):
 
 if __name__ == '__main__':
     try:
-        if sys.argv[1:] == ['check']:
+        if sys.argv[1:] in (['check'], ['offer']):
             item = latest()
             if item:
                 print(item[0])
+                if sys.argv[1] == 'offer':
+                    print(terminal_command(item))
         elif len(sys.argv) == 3 and sys.argv[1] == 'install':
             install(sys.argv[2])
         else:

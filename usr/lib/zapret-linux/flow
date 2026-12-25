@@ -223,6 +223,8 @@ def gui():
             b=Gtk.Box(spacing=10)
             box.append(b)
             return b
+        check=Gtk.Button(label='Проверить обновления')
+        box.append(check)
         banner=row()
         banner.set_visible(False)
         notice=Gtk.Label(xalign=0,hexpand=True,wrap=True)
@@ -231,6 +233,17 @@ def gui():
         later=Gtk.Button(label='Позже')
         later.connect('clicked',lambda *_:banner.set_visible(False))
         for widget in (notice,upgrade,later): banner.append(widget)
+        command_row=row()
+        command_row.set_visible(False)
+        command=Gtk.Entry(editable=False,hexpand=True)
+        copy=Gtk.Button(label='Копировать команду')
+        def copy_command(*_):
+            win.get_clipboard().set(command.get_text())
+            copy.set_label('Скопировано')
+        copy.connect('clicked',copy_command)
+        command_row.append(command)
+        command_row.append(copy)
+        later.connect('clicked',lambda *_:command_row.set_visible(False))
         installing=False
         updater=str(base/'update')
         def completed(ok,detail):
@@ -240,6 +253,8 @@ def gui():
             if ok:
                 notice.set_text('Обновлено. Откройте приложение заново.')
                 upgrade.set_visible(False)
+                command_row.set_visible(False)
+                check.set_sensitive(False)
                 later.set_label('Закрыть')
                 later.connect('clicked',lambda *_:win.close())
             else:
@@ -258,15 +273,37 @@ def gui():
                                   (r.stderr or r.stdout or 'Действие отменено')[-1500:])
                 except OSError as e: GLib.idle_add(completed,False,str(e))
             threading.Thread(target=worker,daemon=True).start()
-        def offer(version):
-            notice.set_text('Доступна версия '+version)
-            upgrade.connect('clicked',upgrade_now,version)
-            banner.set_visible(True)
-        def check_updates():
-            try:
-                version=sp.check_output([updater,'check'],text=True,stderr=sp.DEVNULL,timeout=36).strip()
-                if version: GLib.idle_add(offer,version)
-            except (OSError,sp.SubprocessError): pass
+        version=''
+        upgrade.connect('clicked',lambda button:upgrade_now(button,version))
+        def offer(result,manual):
+            nonlocal version
+            check.set_sensitive(True)
+            check.set_label('Проверить обновления')
+            version=result[0] if result else ''
+            upgrade.set_visible(bool(version))
+            command_row.set_visible(bool(version))
+            if version:
+                notice.set_text('Доступна версия '+version)
+                command.set_text(result[1])
+                command.set_position(0)
+                copy.set_label('Копировать команду')
+            elif manual:
+                notice.set_text('Не удалось проверить обновления на GitHub' if result is None else 'Обновлений нет')
+            later.set_label('Позже' if version else 'Закрыть')
+            banner.set_visible(manual or bool(version))
+        def check_updates(manual=False):
+            check.set_sensitive(False)
+            check.set_label('Проверяем обновления…')
+            banner.set_visible(False)
+            command_row.set_visible(False)
+            def worker():
+                try:
+                    result=sp.check_output([updater,'offer'],text=True,stderr=sp.DEVNULL,timeout=36).splitlines()
+                    if result and len(result)!=2: result=None
+                except (OSError,sp.SubprocessError): result=None
+                GLib.idle_add(offer,result,manual)
+            threading.Thread(target=worker,daemon=True).start()
+        check.connect('clicked',lambda *_:check_updates(True))
         c=current()
         for title,items,idx in [('Стратегия',profiles,profiles.index(c[0])),('Игровой фильтр',games,c[1]),('Список IP',ips,c[2]),('YouTube WS',modes,c[3])]:
             b=row()
@@ -351,7 +388,7 @@ def gui():
         refresh()
         GLib.timeout_add_seconds(5,refresh)
         win.present()
-        threading.Thread(target=check_updates,daemon=True).start()
+        check_updates()
     app.connect('activate',start)
     app.run([])
 if __name__=='__main__':
