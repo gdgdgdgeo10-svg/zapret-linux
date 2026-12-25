@@ -15,13 +15,17 @@ case "$ID" in
             echo 'Для Fedora Atomic этот установщик не подходит.' >&2
             exit 1
         fi
-        pkg=zapret-linux-1.4.0-1.x86_64.rpm
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 2a71f0ae5123b8ca00a9adf4d16148440aa357d7980fc7e818d8f13472d064a4
-        sudo dnf install "./$pkg"
+        pkg=button-zapret-linux-1.4.0-1.x86_64.rpm
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 82343dc7cd2f351592afc19a712f1274d7f37b8a7015121b53d01165ad57b160
+        if [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' zapret-linux 2>/dev/null) == 1.4.0-1 ]]; then
+            sudo dnf reinstall "./$pkg"
+        else
+            sudo dnf install "./$pkg"
+        fi
         ;;
     arch)
-        pkg=zapret-linux-1.4.0-1-x86_64.pkg.tar.zst
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 29bc0fa9965fca0dd1f8019a910140576167d9eaca60fab79fa65be8e3f8397a
+        pkg=button-zapret-linux-1.4.0-1-x86_64.pkg.tar.zst
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" bfe11e6e225ce8891548d1b699f6bf4bfb3e94656eb8059b4ded74640983aea4
         sudo pacman -U "./$pkg"
         ;;
     debian|ubuntu|linuxmint)
@@ -37,9 +41,9 @@ case "$ID" in
             linuxmint:*) echo 'Требуется Linux Mint 22.x, 27.x или LMDE 7.' >&2; exit 1 ;;
             *) echo 'Требуется Debian 13 или Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
         esac
-        pkg=zapret-linux_1.4.0-1_amd64.deb
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 51b8f26709753eedeb9416b2543b76106fabc7924fce3c079c5a4425664d86ff
-        sudo apt install "./$pkg"
+        pkg=button-zapret-linux_1.4.0-1_amd64.deb
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" a242a478b1e2d438b0986c014b2f9ce830f3f85852c479dc5b5877152f3530e2
+        sudo apt install --reinstall "./$pkg"
         ;;
     *) echo 'Поддерживаются Linux Mint 22.x / 27.x, LMDE 7, Fedora, Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
 esac

@@ -14,7 +14,7 @@
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
 ![Версия](https://img.shields.io/badge/версия-1.4.0--1-7957d5)
 
-[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/zapret-linux-1.4.0-1.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/zapret-linux-1.4.0-1-x86_64.pkg.tar.zst) · [**Скачать для Mint, Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/zapret-linux_1.4.0-1_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/button-zapret-linux-1.4.0-1.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/button-zapret-linux-1.4.0-1-x86_64.pkg.tar.zst) · [**Скачать для Mint, Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/button-zapret-linux_1.4.0-1_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
@@ -30,6 +30,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-l
 
 [Установщик](install.sh) определит систему, скачает пакет и проверит SHA-256. Введите пароль sudo и подтвердите установку зависимостей. Затем откройте **zapret-linux** в меню приложений или введите `zapret-linux` в терминале.
 
+В сборках с префиксом `button-` появилась кнопка **Проверить обновления**. Если доступна новая версия, можно скопировать команду для своей системы. Если уже установлена 1.4.0-1, один раз повторите общую команду установки и заново откройте приложение. Автопроверка пропускает сборки с тем же номером.
+
 <details>
 <summary>Установка вручную</summary>
 
@@ -38,15 +40,17 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-l
 **Fedora с DNF**
 
 ```bash
-sudo dnf install ./zapret-linux-1.4.0-1.x86_64.rpm
+sudo dnf install ./button-zapret-linux-1.4.0-1.x86_64.rpm
 ```
+
+Если уже установлена 1.4.0-1, используйте `sudo dnf reinstall ./button-zapret-linux-1.4.0-1.x86_64.rpm`.
 
 Требуется glibc 2.38 или новее. Fedora Atomic не поддерживается.
 
 **Linux Mint 22.x / 27.x, LMDE 7, Ubuntu 24.04 / 26.04 LTS и Debian 13**
 
 ```bash
-sudo apt install ./zapret-linux_1.4.0-1_amd64.deb
+sudo apt install --reinstall ./button-zapret-linux_1.4.0-1_amd64.deb
 ```
 
 Linux Mint, LMDE, Ubuntu и Debian используют один пакет. В заголовке окна версии 1.4.0-1 указан Debian. Если APT не находит LuaJIT на Ubuntu, проверьте, включён ли репозиторий Universe, и выполните `sudo apt update`.
@@ -56,7 +60,7 @@ Linux Mint, LMDE, Ubuntu и Debian используют один пакет. В 
 **Arch Linux**
 
 ```bash
-sudo pacman -U ./zapret-linux-1.4.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./button-zapret-linux-1.4.0-1-x86_64.pkg.tar.zst
 ```
 
 </details>
