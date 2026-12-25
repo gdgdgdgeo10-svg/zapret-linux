@@ -178,15 +178,35 @@ def run():
     sp.run(['/usr/bin/nft','-f','-'],input=n,text=True,check=True)
     os.chdir(base/'bin')
     os.execv(engine,a)
+def follow_theme(settings, Gio):
+    # New GTK follows the desktop colour scheme directly.
+    if settings.find_property('gtk-interface-color-scheme'):
+        return
+    source=Gio.SettingsSchemaSource.get_default()
+    schema=source and source.lookup('org.gnome.desktop.interface',True)
+    if not schema or not schema.has_key('color-scheme'):
+        return
+    desktop=Gio.Settings.new_full(schema,None,None)
+    def sync(*_):
+        mode=desktop.get_string('color-scheme')
+        if mode=='default':
+            settings.reset_property('gtk-application-prefer-dark-theme')
+        else:
+            settings.props.gtk_application_prefer_dark_theme=mode=='prefer-dark'
+    desktop.connect('changed::color-scheme',sync)
+    sync()
+    return desktop
+
 def gui():
     import gi
     gi.require_version('Gtk','4.0')
-    from gi.repository import Gtk,GLib
+    from gi.repository import Gtk,GLib,Gio
     app=Gtk.Application(application_id='io.github.flowseal.Arch')
     def start(app):
         if app.get_active_window():
             app.get_active_window().present()
             return
+        app.desktop_settings=follow_theme(Gtk.Settings.get_default(),Gio)
         win=Gtk.ApplicationWindow(application=app,title='zapret-linux • Arch Linux',default_width=560,default_height=540)
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14)
         for side in ('top','bottom','start','end'): getattr(box,'set_margin_'+side)(22)
