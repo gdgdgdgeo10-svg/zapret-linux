@@ -15,13 +15,13 @@ case "$ID" in
             echo 'Для Fedora Atomic этот установщик не подходит.' >&2
             exit 1
         fi
-        pkg=zapret-linux-1.3.0-1.x86_64.rpm
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/$pkg" 5322ccf1ddfc63d006f5a92bc389faa4974795b6bedee656483a4e410bc3e022
+        pkg=zapret-linux-1.4.0-1.x86_64.rpm
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 2a71f0ae5123b8ca00a9adf4d16148440aa357d7980fc7e818d8f13472d064a4
         sudo dnf install "./$pkg"
         ;;
     arch)
-        pkg=zapret-linux-1.3.0-1-x86_64.pkg.tar.zst
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/$pkg" 421908246de288789f81b97aed59ab21387234a7734a4f9521f8bf91760c4186
+        pkg=zapret-linux-1.4.0-1-x86_64.pkg.tar.zst
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 29bc0fa9965fca0dd1f8019a910140576167d9eaca60fab79fa65be8e3f8397a
         sudo pacman -U "./$pkg"
         ;;
     debian|ubuntu|linuxmint)
@@ -37,8 +37,8 @@ case "$ID" in
             linuxmint:*) echo 'Требуется Linux Mint 22.x, 27.x или LMDE 7.' >&2; exit 1 ;;
             *) echo 'Требуется Debian 13 или Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;
         esac
-        pkg=zapret-linux_1.3.0-1_amd64.deb
-        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/$pkg" bec0a50744c53fd6fe876b1d2856152e41887ada40276734795975b463617e4c
+        pkg=zapret-linux_1.4.0-1_amd64.deb
+        fetch "$pkg" "https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/$pkg" 51b8f26709753eedeb9416b2543b76106fabc7924fce3c079c5a4425664d86ff
         sudo apt install "./$pkg"
         ;;
     *) echo 'Поддерживаются Linux Mint 22.x / 27.x, LMDE 7, Fedora, Arch Linux, Debian 13 и Ubuntu 24.04 / 26.04 LTS' >&2; exit 1 ;;

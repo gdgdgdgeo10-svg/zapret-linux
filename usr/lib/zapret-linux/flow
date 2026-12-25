@@ -264,7 +264,7 @@ def gui():
             banner.set_visible(True)
         def check_updates():
             try:
-                version=sp.check_output([updater,'check'],text=True,stderr=sp.DEVNULL,timeout=16).strip()
+                version=sp.check_output([updater,'check'],text=True,stderr=sp.DEVNULL,timeout=36).strip()
                 if version: GLib.idle_add(offer,version)
             except (OSError,sp.SubprocessError): pass
         c=current()

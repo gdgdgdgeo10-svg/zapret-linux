@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSION = '1.3.0-1'
+VERSION = '1.4.0-1'
 REPO = 'gdgdgdgeo10-svg/zapret-linux'
 API = 'https://api.github.com/repos/' + REPO + '/releases/latest'
 
@@ -38,15 +38,36 @@ def fetch(url, limit, timeout):
 
 
 def latest():
-    release = json.loads(fetch(API, 2000000, 10))
-    tag = release['tag_name']
-    if release['draft'] or release['prerelease'] or not tag.startswith('v'):
-        return
+    try:
+        release = json.loads(fetch(API, 2000000, 10))
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 22:
+            raise
+        # Public GitHub API quotas are shared by users behind one address.
+        release = None
+        base = f'https://github.com/{REPO}/releases/'
+        target = subprocess.check_output(['/usr/bin/curl', '-q', '-fsSIL', '--proto', '=https',
+            '--max-time', '8', '-o', '/dev/null', '-w', '%{url_effective}', base+'latest'],
+            timeout=10, text=True)
+        if not target.startswith(base+'tag/v'):
+            raise ValueError('Неверная ссылка на релиз')
+        tag = target.removeprefix(base+'tag/')
+    else:
+        tag = release['tag_name']
+        if release['draft'] or release['prerelease'] or not tag.startswith('v'):
+            return
     version = tag[1:]
     if key(version) <= key(VERSION):
         return
     name, command = package(version, platform.freedesktop_os_release()['ID'])
     url = f'https://github.com/{REPO}/releases/download/{tag}/{name}'
+    if release is None:
+        sums = fetch(url.rsplit('/',1)[0]+'/SHA256SUMS-'+version.split('-')[0], 16384, 10)
+        hashes = [line[:64] for line in sums.decode().splitlines()
+                  if re.fullmatch(r'[0-9a-f]{64}  '+re.escape(name), line)]
+        if len(hashes) != 1:
+            raise ValueError('Не найдена однозначная сумма SHA-256')
+        return version, name, command, url, hashes[0]
     for asset in release['assets']:
         digest = asset.get('digest') or ''
         if (asset['name'] == name and asset['browser_download_url'] == url

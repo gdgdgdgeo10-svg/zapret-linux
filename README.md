@@ -12,9 +12,9 @@
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04_·_26.04_LTS-E95420?logo=ubuntu&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian_13-amd64-A81D33?logo=debian)
 ![GTK](https://img.shields.io/badge/GTK-4-55aa75)
-![Версия](https://img.shields.io/badge/версия-1.3.0--1-7957d5)
+![Версия](https://img.shields.io/badge/версия-1.4.0--1-7957d5)
 
-[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/zapret-linux-1.3.0-1.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/zapret-linux-1.3.0-1-x86_64.pkg.tar.zst) · [**Скачать для Mint, Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.3.0-1/zapret-linux_1.3.0-1_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
+[**Скачать для Fedora**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/zapret-linux-1.4.0-1.x86_64.rpm) · [**Скачать для Arch**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/zapret-linux-1.4.0-1-x86_64.pkg.tar.zst) · [**Скачать для Mint, Ubuntu и Debian**](https://github.com/gdgdgdgeo10-svg/zapret-linux/releases/download/v1.4.0-1/zapret-linux_1.4.0-1_amd64.deb) · [Установка](#установка) · [Диагностика](#диагностика)
 
 </div>
 
@@ -38,7 +38,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/gdgdgdgeo10-svg/zapret-l
 **Fedora с DNF**
 
 ```bash
-sudo dnf install ./zapret-linux-1.3.0-1.x86_64.rpm
+sudo dnf install ./zapret-linux-1.4.0-1.x86_64.rpm
 ```
 
 Требуется glibc 2.38 или новее. Fedora Atomic не поддерживается.
@@ -46,22 +46,26 @@ sudo dnf install ./zapret-linux-1.3.0-1.x86_64.rpm
 **Linux Mint 22.x / 27.x, LMDE 7, Ubuntu 24.04 / 26.04 LTS и Debian 13**
 
 ```bash
-sudo apt install ./zapret-linux_1.3.0-1_amd64.deb
+sudo apt install ./zapret-linux_1.4.0-1_amd64.deb
 ```
 
-Linux Mint, LMDE, Ubuntu и Debian используют один пакет. В заголовке окна версии 1.3.0-1 указан Debian. Если APT не находит LuaJIT на Ubuntu, проверьте, включён ли репозиторий Universe, и выполните `sudo apt update`.
+Linux Mint, LMDE, Ubuntu и Debian используют один пакет. В заголовке окна версии 1.4.0-1 указан Debian. Если APT не находит LuaJIT на Ubuntu, проверьте, включён ли репозиторий Universe, и выполните `sudo apt update`.
 
 Для Linux Mint 21.x, LMDE 6, Ubuntu 22.04 и Debian 12 встроенному nfqws2 нужна более новая glibc (≥ 2.38).
 
 **Arch Linux**
 
 ```bash
-sudo pacman -U ./zapret-linux-1.3.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./zapret-linux-1.4.0-1-x86_64.pkg.tar.zst
 ```
 
 </details>
 
 При переходе с `flowseal-arch` подтвердите замену пакета. Приложение использует прежние настройки `/etc/flowseal.json` и службу `flowseal.service`.
+
+## Оформление
+
+Приложение использует системную тему GTK 4. При смене светлого и тёмного режима цвета обновляются без перезапуска, если тема поддерживает оба варианта. На старых версиях GTK приложение читает настройку color-scheme через GSettings.
 
 ## Обновления
 

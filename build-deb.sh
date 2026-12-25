@@ -10,12 +10,12 @@ cat "$d"/usr/share/licenses/zapret-linux/* > "$d/usr/share/doc/zapret-linux/copy
 sed -i 's|/usr/bin/nft|/usr/sbin/nft|g;s/Arch Linux/Debian/g' "$d/usr/lib/zapret-linux/flow" "$d/usr/lib/systemd/system/flowseal.service"
 cat > "$d/DEBIAN/control" <<'CONTROL'
 Package: zapret-linux
-Version: 1.3.0-1
+Version: 1.4.0-1
 Architecture: amd64
 Section: net
 Priority: optional
 Maintainer: zapret-linux <gdgdgdgeo10-svg@users.noreply.github.com>
-Depends: libc6 (>= 2.38), libluajit-5.1-2, libnetfilter-queue1, libnfnetlink0, libmnl0, libsystemd0, zlib1g, python3, python3-gi, gir1.2-gtk-4.0, pkexec, polkitd, nftables, systemd-sysv, curl
+Depends: libc6 (>= 2.38), libluajit-5.1-2, libnetfilter-queue1, libnfnetlink0, libmnl0, libsystemd0, zlib1g, python3, python3-gi, gir1.2-gtk-4.0, gsettings-desktop-schemas, pkexec, polkitd, nftables, systemd-sysv, curl
 Description: GTK 4 controller for zapret2 profiles
  Compare profiles and manage the flowseal systemd service.
 CONTROL
@@ -33,4 +33,4 @@ if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
 fi
 PRE
 chmod 755 "$d"/DEBIAN/{postinst,postrm,prerm}
-dpkg-deb --root-owner-group -Zxz --build "$d" zapret-linux_1.3.0-1_amd64.deb
+dpkg-deb --root-owner-group -Zxz --build "$d" zapret-linux_1.4.0-1_amd64.deb
